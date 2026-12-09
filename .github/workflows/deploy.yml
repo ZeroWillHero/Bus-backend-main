@@ -68,12 +68,17 @@ jobs:
           # (cmd/server/bootstrap_admin.go). Leave the secrets unset to skip.
           BOOTSTRAP_ADMIN_EMAIL: ${{ secrets.BOOTSTRAP_ADMIN_EMAIL }}
           BOOTSTRAP_ADMIN_PASSWORD: ${{ secrets.BOOTSTRAP_ADMIN_PASSWORD }}
+          # SMS OTP via SMSlenz (internal/platform/sms/config.go). Unset = the
+          # server and worker start but log a warning and SMS is unavailable.
+          SMSLENZ_USER_ID: ${{ secrets.SMSLENZ_USER_ID }}
+          SMSLENZ_API_KEY: ${{ secrets.SMSLENZ_API_KEY }}
+          SMSLENZ_SENDER_ID: ${{ vars.SMSLENZ_SENDER_ID }}
         with:
           host: ${{ secrets.SSH_HOST }}
           port: ${{ secrets.SSH_PORT || 22 }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: IMAGE,DOMAIN,DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,POSTGRES_PASSWORD,SLBUS_APP_PASSWORD,JWT_SIGNING_KEY,QR_TOKEN_SECRET,CORS_ALLOWED_ORIGINS,BOOTSTRAP_ADMIN_EMAIL,BOOTSTRAP_ADMIN_PASSWORD
+          envs: IMAGE,DOMAIN,DOCKERHUB_USERNAME,DOCKERHUB_TOKEN,POSTGRES_PASSWORD,SLBUS_APP_PASSWORD,JWT_SIGNING_KEY,QR_TOKEN_SECRET,CORS_ALLOWED_ORIGINS,BOOTSTRAP_ADMIN_EMAIL,BOOTSTRAP_ADMIN_PASSWORD,SMSLENZ_USER_ID,SMSLENZ_API_KEY,SMSLENZ_SENDER_ID
           script_stop: true
           script: |
             set -euo pipefail
@@ -96,6 +101,9 @@ jobs:
               echo "IMAGE=${IMAGE}"
               echo "BOOTSTRAP_ADMIN_EMAIL=${BOOTSTRAP_ADMIN_EMAIL}"
               echo "BOOTSTRAP_ADMIN_PASSWORD=${BOOTSTRAP_ADMIN_PASSWORD}"
+              echo "SMSLENZ_USER_ID=${SMSLENZ_USER_ID}"
+              echo "SMSLENZ_API_KEY=${SMSLENZ_API_KEY}"
+              echo "SMSLENZ_SENDER_ID=${SMSLENZ_SENDER_ID}"
             } > .env
 
             echo "${DOCKERHUB_TOKEN}" | docker login -u "${DOCKERHUB_USERNAME}" --password-stdin
