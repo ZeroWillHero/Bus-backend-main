@@ -2,3 +2,6 @@
 *.env
 .env
 .DS_Store
+
+# Locally built binary
+/server
